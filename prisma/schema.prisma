@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  spotifyId   String   @unique
+  displayName String
+  image       String?
+  createdAt   DateTime @default(now())
+  analyses    Analysis[]
+}
+
+// One saved "listening personality" snapshot. The `data` JSON column holds
+// the full computed report so the public share page never needs to call
+// Spotify again — it just reads from Postgres.
+model Analysis {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  archetype String
+  data      Json
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
